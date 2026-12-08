@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api, { errorText } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
-import { Empty, ErrorAlert, Loading } from '../components/Feedback'
+import { Empty, ErrorAlert, Loading, PageHead } from '../components/Feedback'
 import Pagination from '../components/Pagination'
-import TaskCard from '../components/TaskCard'
+import { TaskGrid } from '../components/TaskCard'
 
 export default function TaskList() {
   const { isNgo } = useAuth()
@@ -45,34 +45,42 @@ export default function TaskList() {
     const next = Object.fromEntries(params)
     next.page = String(p)
     setParams(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="h3 mb-0">Задачи</h1>
-        {isNgo && <Link className="btn btn-primary" to="/tasks/new">Создать задачу</Link>}
-      </div>
+      <PageHead title="Задачи" subtitle={data ? `Открытых задач: ${data.count}` : 'Найдите, где помочь'}>
+        {isNgo && <Link className="btn btn-primary" to="/tasks/new"><i className="bi bi-plus-lg" />Создать задачу</Link>}
+      </PageHead>
 
-      <form onSubmit={apply} className="row g-2 mb-4">
-        <div className="col-sm-6 col-md-4">
-          <input className="form-control" placeholder="Город" aria-label="Город"
-            value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+      <form onSubmit={apply} className="hh-card filters row g-2 mx-0 mb-4">
+        <div className="col-md-5">
+          <div className="input-icon">
+            <i className="bi bi-geo-alt" />
+            <input className="form-control" placeholder="Город, например Бишкек" aria-label="Город"
+              value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+          </div>
         </div>
-        <div className="col-sm-6 col-md-3">
-          <input className="form-control" type="date" aria-label="Дата"
-            value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+        <div className="col-md-4">
+          <div className="input-icon">
+            <i className="bi bi-calendar3" />
+            <input className="form-control" type="date" aria-label="Дата"
+              value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          </div>
         </div>
-        <div className="col-auto">
-          <button className="btn btn-outline-primary">Найти</button>
-          {(city || date) && <button type="button" className="btn btn-link" onClick={reset}>Сбросить</button>}
+        <div className="col-md-3 d-flex gap-2">
+          <button className="btn btn-primary flex-grow-1"><i className="bi bi-search" />Найти</button>
+          {(city || date) && (
+            <button type="button" className="btn btn-soft" onClick={reset} title="Сбросить"><i className="bi bi-x-lg m-0" /></button>
+          )}
         </div>
       </form>
 
       <ErrorAlert>{error}</ErrorAlert>
-      {!data && !error && <Loading />}
-      {data && data.results.length === 0 && <Empty>Пока нет открытых задач по этим условиям.</Empty>}
-      {data?.results.map((task) => <TaskCard key={task.id} task={task} />)}
+      {!data && !error && <Loading cards={6} />}
+      {data && data.results.length === 0 && <Empty icon="search">Нет открытых задач по этим условиям.</Empty>}
+      {data && <TaskGrid tasks={data.results} />}
       <Pagination page={page} data={data} onChange={goPage} />
     </>
   )

@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import api, { errorText, fieldErrors } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
-import { ErrorAlert } from '../components/Feedback'
+import Avatar from '../components/Avatar'
+import { ErrorAlert, SuccessAlert } from '../components/Feedback'
+
+const FIELDS = [
+  ['email', 'Email', 'email', 'envelope'],
+  ['city', 'Город', 'text', 'geo-alt'],
+  ['phone', 'Телефон', 'tel', 'telephone'],
+]
 
 export default function Profile() {
   const { user, setUser, isNgo } = useAuth()
@@ -27,25 +34,31 @@ export default function Profile() {
   }
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-md-6">
-        <div className="card shadow-sm"><div className="card-body p-4">
-          <h2 className="h4 mb-1">{user.username}</h2>
-          <p className="text-muted">{isNgo ? 'НКО' : 'Волонтёр'}</p>
-          {saved && <div className="alert alert-success">Сохранено.</div>}
-          <ErrorAlert>{error}</ErrorAlert>
-          <form onSubmit={onSubmit} noValidate>
-            {[['email', 'Email', 'email'], ['city', 'Город', 'text'], ['phone', 'Телефон', 'tel']].map(([name, label, type]) => (
-              <div className="mb-3" key={name}>
-                <label className="form-label" htmlFor={name}>{label}</label>
+    <div className="mx-auto" style={{ maxWidth: 620 }}>
+      <div className="hh-card hh-card-body">
+        <div className="d-flex align-items-center gap-3 mb-4">
+          <Avatar user={user} size="avatar-lg" />
+          <div>
+            <h1 className="h3 mb-1">{user.username}</h1>
+            <span className="pill"><i className={`bi bi-${isNgo ? 'building' : 'person-heart'}`} />{isNgo ? 'НКО' : 'Волонтёр'}</span>
+          </div>
+        </div>
+        <SuccessAlert>{saved && 'Сохранено.'}</SuccessAlert>
+        <ErrorAlert>{error}</ErrorAlert>
+        <form onSubmit={onSubmit} noValidate>
+          {FIELDS.map(([name, label, type, icon]) => (
+            <div className="mb-3" key={name}>
+              <label className="form-label" htmlFor={name}>{label}</label>
+              <div className="input-icon">
+                <i className={`bi bi-${icon}`} />
                 <input id={name} type={type} className={`form-control${errors[name] ? ' is-invalid' : ''}`}
                   value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
-                {errors[name] && <div className="invalid-feedback">{errors[name]}</div>}
               </div>
-            ))}
-            <button className="btn btn-primary">Сохранить</button>
-          </form>
-        </div></div>
+              {errors[name] && <div className="invalid-feedback d-block">{errors[name]}</div>}
+            </div>
+          ))}
+          <button className="btn btn-primary"><i className="bi bi-check-lg" />Сохранить</button>
+        </form>
       </div>
     </div>
   )

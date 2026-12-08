@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { errorText } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import AuthLayout from '../components/AuthLayout'
 import { ErrorAlert } from '../components/Feedback'
 
 export default function Login() {
@@ -28,27 +29,28 @@ export default function Login() {
   }
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-md-5">
-        <div className="card shadow-sm"><div className="card-body p-4">
-          <h2 className="h4 mb-3">Вход</h2>
-          <ErrorAlert>{error}</ErrorAlert>
-          <form onSubmit={onSubmit}>
-            <div className="mb-3">
-              <label className="form-label" htmlFor="username">Имя пользователя</label>
-              <input id="username" className="form-control" autoComplete="username" required
-                value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
-            </div>
-            <div className="mb-3">
-              <label className="form-label" htmlFor="password">Пароль</label>
-              <input id="password" type="password" className="form-control" autoComplete="current-password" required
-                value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-            </div>
-            <button className="btn btn-primary" disabled={sending}>{sending ? 'Входим…' : 'Войти'}</button>
-          </form>
-          <p className="mt-3 mb-0">Нет аккаунта? <Link to="/register">Зарегистрироваться</Link></p>
-        </div></div>
-      </div>
-    </div>
+    <AuthLayout title="С возвращением!" subtitle="Войдите, чтобы откликаться на задачи или управлять своими">
+      <ErrorAlert>{error}</ErrorAlert>
+      <form onSubmit={onSubmit}>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="username">Имя пользователя</label>
+          <div className="input-icon">
+            <i className="bi bi-person" />
+            <input id="username" className="form-control" autoComplete="username" required
+              value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+          </div>
+        </div>
+        <div className="mb-4">
+          <label className="form-label" htmlFor="password">Пароль</label>
+          <div className="input-icon">
+            <i className="bi bi-lock" />
+            <input id="password" type="password" className="form-control" autoComplete="current-password" required
+              value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          </div>
+        </div>
+        <button className="btn btn-primary btn-lg w-100" disabled={sending}>{sending ? 'Входим…' : 'Войти'}</button>
+      </form>
+      <p className="mt-4 mb-0 text-center text-muted">Нет аккаунта? <Link to="/register" className="fw-semibold">Зарегистрироваться</Link></p>
+    </AuthLayout>
   )
 }

@@ -2,8 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import api, { errorText } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import Avatar from '../components/Avatar'
 import { ResponseBadge, TaskBadge } from '../components/Badges'
-import { ErrorAlert, Loading } from '../components/Feedback'
+import Cover from '../components/Cover'
+import { ErrorAlert, Loading, SuccessAlert } from '../components/Feedback'
+import MapEmbed from '../components/MapEmbed'
+import PhotoGallery from '../components/PhotoGallery'
+import PhotoManager from '../components/PhotoManager'
+import VolunteerProgress from '../components/VolunteerProgress'
 import { formatDateTime, formatHours, isPast } from '../utils/format'
 
 export default function TaskDetail() {
@@ -58,7 +64,7 @@ export default function TaskDetail() {
   }
 
   const deleteTask = async () => {
-    if (!window.confirm('Удалить задачу вместе со всеми откликами? Это нельзя отменить.')) return
+    if (!window.confirm('Удалить задачу вместе со всеми откликами и фото? Это нельзя отменить.')) return
     try {
       await api.delete(`/tasks/${id}/`)
       navigate('/my/tasks', { replace: true })
@@ -76,122 +82,169 @@ export default function TaskDetail() {
 
   return (
     <>
-      {flash && <div className="alert alert-success">{flash}</div>}
+      <Link className="btn btn-soft btn-sm mb-4" to="/tasks"><i className="bi bi-arrow-left" />Все задачи</Link>
+      <SuccessAlert>{flash}</SuccessAlert>
       <ErrorAlert>{error}</ErrorAlert>
 
-      <div className="card shadow-sm"><div className="card-body p-4">
-        <TaskBadge status={task.status} />
-        <h1 className="h3 mt-2">{task.title}</h1>
-        <dl className="row mb-3">
-          <dt className="col-sm-4">НКО</dt><dd className="col-sm-8">{task.ngo.username}</dd>
-          <dt className="col-sm-4">Город</dt><dd className="col-sm-8">{task.city}</dd>
-          {task.address && (<><dt className="col-sm-4">Адрес</dt><dd className="col-sm-8">{task.address}</dd></>)}
-          <dt className="col-sm-4">Начало</dt><dd className="col-sm-8">{formatDateTime(task.starts_at)}</dd>
-          <dt className="col-sm-4">Нужно волонтёров</dt>
-          <dd className="col-sm-8">{task.volunteers_needed} (подтверждено: {task.confirmed_count})</dd>
-        </dl>
-        <p className="mb-0" style={{ whiteSpace: 'pre-line' }}>{task.description}</p>
+      <div className="row g-4">
+        {/* ---------- левая колонка ---------- */}
+        <div className="col-lg-8 d-grid gap-4">
+          <div>
+            {task.photos.length > 0 ? (
+              <PhotoGallery photos={task.photos} title={task.title} />
+            ) : (
+              <div className="rounded-4 overflow-hidden"><Cover task={task} /></div>
+            )}
+          </div>
 
-        {/* ---- блок волонтёра ---- */}
-        {isVolunteer && (
-          <div className="border-top mt-3 pt-3">
-            {activeResponse || myResponse?.status === 'rejected' ? (
-              <div className="d-flex flex-wrap align-items-center gap-3">
-                <span>Ваш отклик: <ResponseBadge status={myResponse.status} /></span>
-                {myResponse.hours && (
-                  <span className="text-muted">
-                    {myResponse.hours.attended ? `отработано ${formatHours(myResponse.hours.hours)} ч` : 'отмечено: не пришёл'}
-                  </span>
-                )}
-                {activeResponse && !started && (
-                  <button className="btn btn-outline-danger" disabled={busy}
-                    onClick={() => act(() => api.post(`/responses/${myResponse.id}/cancel/`), 'Отклик отменён.')}>
-                    Отменить отклик
+          <div className="hh-card hh-card-body">
+            <div className="d-flex flex-wrap gap-2 mb-3">
+              <TaskBadge status={task.status} />
+              {started && <span className="badge bg-secondary">Уже началась</span>}
+              {full && !started && <span className="badge bg-success">Команда собрана</span>}
+            </div>
+            <h1 className="task-title mb-3">{task.title}</h1>
+            <p className="description mb-0">{task.description}</p>
+          </div>
+
+          <MapEmbed city={task.city} address={task.address} />
+
+          {isOwner && <PhotoManager task={task} onChange={load} />}
+
+          {isOwner && (
+            <div className="hh-card hh-card-body">
+              <h2 className="section-title"><i className="bi bi-people" />Отклики
+                <span className="badge bg-light text-dark ms-1">{responses.length}</span>
+              </h2>
+              {started && (
+                <p className="text-muted small">Задача уже началась: отметьте, кто пришёл и сколько часов отработал.</p>
+              )}
+              {responses.length === 0 && <p className="text-muted mb-0">Пока никто не откликнулся.</p>}
+              {responses.map((r) => (
+                <div key={r.id} className="response-row">
+                  <div className="response-person">
+                    <Avatar user={r.volunteer} />
+                    <div>
+                      <div className="fw-bold">
+                        {r.volunteer.username} <ResponseBadge status={r.status} />
+                      </div>
+                      <div className="contacts">
+                        {[r.volunteer.email, r.volunteer.phone, r.volunteer.city].filter(Boolean).join(' · ')}
+                      </div>
+                      {r.hours && (
+                        <div className="small mt-1">
+                          {r.hours.attended
+                            ? <><i className="bi bi-check2-circle text-success me-1" />пришёл · {formatHours(r.hours.hours)} ч</>
+                            : <><i className="bi bi-x-circle text-danger me-1" />не пришёл</>}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {!started && (
+                    <div className="d-flex gap-2">
+                      {r.status === 'pending' && (
+                        <button className="btn btn-success btn-sm" disabled={busy}
+                          onClick={() => act(() => api.post(`/responses/${r.id}/confirm/`), `Волонтёр ${r.volunteer.username} подтверждён.`)}>
+                          <i className="bi bi-check-lg" />Подтвердить
+                        </button>
+                      )}
+                      {['pending', 'confirmed'].includes(r.status) && (
+                        <button className="btn btn-outline-danger btn-sm" disabled={busy}
+                          onClick={() => act(() => api.post(`/responses/${r.id}/reject/`), `Отклик ${r.volunteer.username} отклонён.`)}>
+                          Отклонить
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {started && r.status === 'confirmed' && (
+                    <HoursForm response={r} busy={busy}
+                      onSave={(body) => act(() => api.post(`/responses/${r.id}/hours/`, body), `Часы ${r.volunteer.username} сохранены.`)} />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* ---------- правая колонка ---------- */}
+        <div className="col-lg-4">
+          <div className="hh-card hh-card-body sidebar">
+            <ul className="info-list">
+              <li>
+                <span className="info-icon"><i className="bi bi-calendar-event" /></span>
+                <div><small>Когда</small><span>{formatDateTime(task.starts_at)}</span></div>
+              </li>
+              <li>
+                <span className="info-icon"><i className="bi bi-geo-alt" /></span>
+                <div><small>Где</small><span>{[task.address, task.city].filter(Boolean).join(', ')}</span></div>
+              </li>
+              <li>
+                <span className="info-icon"><i className="bi bi-building" /></span>
+                <div><small>Организация</small><span>{task.ngo.username}</span></div>
+              </li>
+            </ul>
+            <VolunteerProgress confirmed={task.confirmed_count} needed={task.volunteers_needed} />
+
+            {/* ---- блок волонтёра ---- */}
+            {isVolunteer && (
+              <div className="mt-4">
+                {activeResponse || myResponse?.status === 'rejected' ? (
+                  <div className="d-grid gap-2">
+                    <div className="d-flex align-items-center justify-content-between">
+                      <span className="text-muted">Ваш отклик</span>
+                      <ResponseBadge status={myResponse.status} />
+                    </div>
+                    {myResponse.hours && (
+                      <div className="text-muted small">
+                        {myResponse.hours.attended ? `Отработано ${formatHours(myResponse.hours.hours)} ч` : 'Отмечено: не пришёл'}
+                      </div>
+                    )}
+                    {activeResponse && !started && (
+                      <button className="btn btn-outline-danger" disabled={busy}
+                        onClick={() => act(() => api.post(`/responses/${myResponse.id}/cancel/`), 'Отклик отменён.')}>
+                        Отменить отклик
+                      </button>
+                    )}
+                  </div>
+                ) : task.status !== 'open' || started ? (
+                  <p className="text-muted mb-0"><i className="bi bi-lock me-1" />Задача закрыта.</p>
+                ) : full ? (
+                  <p className="text-muted mb-0"><i className="bi bi-people-fill me-1" />Волонтёров уже набрали.</p>
+                ) : (
+                  <button className="btn btn-accent btn-lg w-100" disabled={busy}
+                    onClick={() => act(() => api.post(`/tasks/${id}/respond/`), 'Вы откликнулись! НКО скоро ответит.')}>
+                    <i className="bi bi-hand-thumbs-up" />Откликнуться
                   </button>
                 )}
               </div>
-            ) : task.status !== 'open' || started ? (
-              <p className="text-muted mb-0">Задача закрыта.</p>
-            ) : full ? (
-              <p className="text-muted mb-0">Волонтёров уже набрали.</p>
-            ) : (
-              <button className="btn btn-success btn-lg" disabled={busy}
-                onClick={() => act(() => api.post(`/tasks/${id}/respond/`), 'Вы откликнулись! НКО скоро ответит.')}>
-                Откликнуться
-              </button>
+            )}
+
+            {!user && !started && task.status === 'open' && (
+              <div className="mt-4 d-grid gap-2">
+                <Link className="btn btn-accent btn-lg" to="/login" state={{ from: location.pathname }}>
+                  <i className="bi bi-hand-thumbs-up" />Откликнуться
+                </Link>
+                <span className="text-muted small text-center">Нужно войти как волонтёр</span>
+              </div>
+            )}
+
+            {/* ---- управление задачей для автора ---- */}
+            {isOwner && (
+              <div className="mt-4 d-grid gap-2">
+                <button className="btn btn-soft" disabled={busy}
+                  onClick={() => act(
+                    () => api.patch(`/tasks/${id}/`, { status: task.status === 'open' ? 'closed' : 'open' }),
+                    task.status === 'open' ? 'Задача закрыта.' : 'Задача снова открыта.',
+                  )}>
+                  <i className={`bi bi-${task.status === 'open' ? 'lock' : 'unlock'}`} />
+                  {task.status === 'open' ? 'Закрыть набор' : 'Открыть снова'}
+                </button>
+                <button className="btn btn-outline-danger" onClick={deleteTask}><i className="bi bi-trash3" />Удалить задачу</button>
+              </div>
             )}
           </div>
-        )}
-
-        {!user && (
-          <div className="border-top mt-3 pt-3">
-            <Link to="/login" state={{ from: location.pathname }}>Войдите как волонтёр</Link>, чтобы откликнуться.
-          </div>
-        )}
-
-        {/* ---- управление задачей для автора ---- */}
-        {isOwner && (
-          <div className="border-top mt-3 pt-3 d-flex flex-wrap gap-2">
-            <button className="btn btn-outline-secondary btn-sm" disabled={busy}
-              onClick={() => act(
-                () => api.patch(`/tasks/${id}/`, { status: task.status === 'open' ? 'closed' : 'open' }),
-                task.status === 'open' ? 'Задача закрыта.' : 'Задача снова открыта.',
-              )}>
-              {task.status === 'open' ? 'Закрыть задачу' : 'Открыть снова'}
-            </button>
-            <button className="btn btn-outline-danger btn-sm" onClick={deleteTask}>Удалить</button>
-          </div>
-        )}
-      </div></div>
-
-      {/* ---- отклики для НКО-автора ---- */}
-      {isOwner && (
-        <div className="card shadow-sm mt-4"><div className="card-body p-4">
-          <h2 className="h5 mb-3">Отклики</h2>
-          {started && <p className="text-muted small">Задача уже началась: отметьте, кто пришёл и сколько часов отработал.</p>}
-          {responses.length === 0 && <p className="text-muted mb-0">Пока никто не откликнулся.</p>}
-          {responses.map((r) => (
-            <div key={r.id} className="d-flex flex-wrap justify-content-between align-items-center border-bottom py-2 gap-2">
-              <div>
-                <strong>{r.volunteer.username}</strong>{' '}
-                <span className="text-muted small">
-                  {[r.volunteer.email, r.volunteer.phone, r.volunteer.city].filter(Boolean).join(' · ')}
-                </span>
-                <div>
-                  <ResponseBadge status={r.status} />
-                  {r.hours && (
-                    <span className="small ms-2">
-                      {r.hours.attended ? `пришёл · ${formatHours(r.hours.hours)} ч` : 'не пришёл'}
-                    </span>
-                  )}
-                </div>
-              </div>
-              {!started && (
-                <div className="d-flex gap-2">
-                  {r.status === 'pending' && (
-                    <button className="btn btn-success btn-sm" disabled={busy}
-                      onClick={() => act(() => api.post(`/responses/${r.id}/confirm/`), `Волонтёр ${r.volunteer.username} подтверждён.`)}>
-                      Подтвердить
-                    </button>
-                  )}
-                  {['pending', 'confirmed'].includes(r.status) && (
-                    <button className="btn btn-outline-danger btn-sm" disabled={busy}
-                      onClick={() => act(() => api.post(`/responses/${r.id}/reject/`), `Отклик ${r.volunteer.username} отклонён.`)}>
-                      Отклонить
-                    </button>
-                  )}
-                </div>
-              )}
-              {started && r.status === 'confirmed' && (
-                <HoursForm response={r} busy={busy}
-                  onSave={(body) => act(() => api.post(`/responses/${r.id}/hours/`, body), `Часы ${r.volunteer.username} сохранены.`)} />
-              )}
-            </div>
-          ))}
-        </div></div>
-      )}
-
-      <Link className="btn btn-link mt-3 ps-0" to="/tasks">← Ко всем задачам</Link>
+        </div>
+      </div>
     </>
   )
 }

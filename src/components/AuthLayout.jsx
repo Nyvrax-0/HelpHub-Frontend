@@ -1,0 +1,33 @@
+// Обёртка для входа и регистрации: слева — что даёт HelpHub, справа — форма
+export default function AuthLayout({ title, subtitle, children }) {
+  return (
+    <div className="hh-card auth-wrap">
+      <div className="row g-0">
+        <div className="col-md-5 d-none d-md-block">
+          <div className="auth-side">
+            <div className="brand text-white">
+              <span className="brand-mark"><i className="bi bi-heart-fill" /></span>HelpHub
+            </div>
+            <div>
+              <h2 className="mb-4">Добрые дела начинаются с одного отклика</h2>
+              <ul>
+                <li><i className="bi bi-check-circle-fill" />Задачи НКО в вашем городе</li>
+                <li><i className="bi bi-check-circle-fill" />Фото и карта места работы</li>
+                <li><i className="bi bi-check-circle-fill" />Напоминание на почту за сутки</li>
+                <li><i className="bi bi-check-circle-fill" />Учёт отработанных часов</li>
+              </ul>
+            </div>
+            <small className="text-white-50">Бесплатно для НКО и волонтёров</small>
+          </div>
+        </div>
+        <div className="col-md-7">
+          <div className="p-4 p-md-5">
+            <h1 className="h2 mb-1">{title}</h1>
+            {subtitle && <p className="text-muted mb-4">{subtitle}</p>}
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { errorText, fieldErrors } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
-import { ErrorAlert } from '../components/Feedback'
+import { ErrorAlert, PageHead } from '../components/Feedback'
+import { MAX_PHOTOS, uploadPhoto } from '../api/photos'
+import PhotoPicker from '../components/PhotoPicker'
 import { localInputToIso } from '../utils/format'
 
 export default function TaskCreate() {
@@ -11,28 +13,48 @@ export default function TaskCreate() {
   const [form, setForm] = useState({
     title: '', description: '', city: user?.city || '', address: '', starts_at: '', volunteers_needed: 1,
   })
+  const [photos, setPhotos] = useState([]) // [{file, url}] — загрузим после создания задачи
   const [errors, setErrors] = useState({})
   const [error, setError] = useState('')
-  const [sending, setSending] = useState(false)
+  const [sending, setSending] = useState('')
+
+  useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (name) => (e) => setForm({ ...form, [name]: e.target.value })
+  const addPhotos = (files) => setPhotos((list) => [...list, ...files.map((file) => ({ file, url: URL.createObjectURL(file) }))])
+  const removePhoto = (i) => setPhotos((list) => list.filter((_, j) => j !== i))
 
   const onSubmit = async (e) => {
     e.preventDefault()
-    setSending(true)
+    setSending('Публикуем задачу…')
     setErrors({})
     setError('')
+    let task
     try {
       const payload = { ...form, starts_at: form.starts_at ? localInputToIso(form.starts_at) : '' }
-      const { data } = await api.post('/tasks/', payload)
-      navigate(`/tasks/${data.id}`, { state: { flash: 'Задача опубликована!' } })
+      task = (await api.post('/tasks/', payload)).data
     } catch (err) {
       const byField = fieldErrors(err)
       setErrors(byField)
       if (!Object.keys(byField).length) setError(errorText(err))
-    } finally {
-      setSending(false)
+      setSending('')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
     }
+    // задача создана — грузим фото по одному
+    const failed = []
+    for (let i = 0; i < photos.length; i++) {
+      setSending(`Загружаем фото ${i + 1} из ${photos.length}…`)
+      try {
+        await uploadPhoto(task.id, photos[i].file)
+      } catch (err) {
+        failed.push(`${photos[i].file.name}: ${errorText(err)}`)
+      }
+    }
+    const flash = failed.length
+      ? `Задача опубликована, но не все фото загрузились (${failed.join(' ')}). Добавьте их ниже.`
+      : 'Задача опубликована!'
+    navigate(`/tasks/${task.id}`, { state: { flash } })
   }
 
   const input = (name, label, props = {}) => (
@@ -45,29 +67,55 @@ export default function TaskCreate() {
   )
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-md-8">
-        <div className="card shadow-sm"><div className="card-body p-4">
-          <h2 className="h4 mb-3">Новая задача</h2>
-          <ErrorAlert>{error}</ErrorAlert>
-          <form onSubmit={onSubmit} noValidate>
-            {input('title', 'Название', { required: true, placeholder: 'Например: раздача еды' })}
-            <div className="mb-3">
-              <label className="form-label" htmlFor="description">Описание</label>
-              <textarea id="description" rows={5} className={`form-control${errors.description ? ' is-invalid' : ''}`}
-                value={form.description} onChange={set('description')} />
-              {errors.description && <div className="invalid-feedback">{errors.description}</div>}
+    <div className="mx-auto" style={{ maxWidth: 820 }}>
+      <PageHead title="Новая задача" subtitle="Расскажите волонтёрам, что нужно сделать, где и когда" />
+      <ErrorAlert>{error}</ErrorAlert>
+      <form onSubmit={onSubmit} noValidate className="d-grid gap-4">
+        <div className="hh-card hh-card-body">
+          <h2 className="section-title"><i className="bi bi-card-text" />О задаче</h2>
+          {input('title', 'Название', { required: true, placeholder: 'Например: раздача горячей еды' })}
+          <div className="mb-0">
+            <label className="form-label" htmlFor="description">Описание</label>
+            <textarea id="description" rows={5} className={`form-control${errors.description ? ' is-invalid' : ''}`}
+              placeholder="Что делать, что взять с собой, к кому подойти на месте"
+              value={form.description} onChange={set('description')} />
+            {errors.description && <div className="invalid-feedback">{errors.description}</div>}
+          </div>
+        </div>
+
+        <div className="hh-card hh-card-body">
+          <h2 className="section-title"><i className="bi bi-geo-alt" />Где и когда</h2>
+          <div className="row">
+            <div className="col-md-6">{input('city', 'Город', { required: true, placeholder: 'Бишкек' })}</div>
+            <div className="col-md-6">{input('address', 'Адрес', { placeholder: 'ул. Токтогула, 100' })}</div>
+            <div className="col-md-6">{input('starts_at', 'Когда начинается', { type: 'datetime-local', required: true })}</div>
+            <div className="col-md-6">{input('volunteers_needed', 'Сколько нужно волонтёров', { type: 'number', min: 1 })}</div>
+          </div>
+          <p className="text-muted small mb-0"><i className="bi bi-info-circle me-1" />По адресу на странице задачи покажется карта.</p>
+        </div>
+
+        <div className="hh-card hh-card-body">
+          <h2 className="section-title"><i className="bi bi-images" />Фото объекта <span className="text-muted fw-normal small">— необязательно</span></h2>
+          <p className="text-muted small">Вход, территория, склад — чтобы волонтёры сразу понимали, куда идут и что их ждёт.</p>
+          {photos.length > 0 && (
+            <div className="photo-grid mb-3">
+              {photos.map((p, i) => (
+                <div className="photo-tile" key={p.url}>
+                  <img src={p.url} alt="" />
+                  <button className="remove" type="button" title="Убрать" onClick={() => removePhoto(i)}><i className="bi bi-x-lg" /></button>
+                </div>
+              ))}
             </div>
-            <div className="row">
-              <div className="col-md-6">{input('city', 'Город', { required: true })}</div>
-              <div className="col-md-6">{input('address', 'Адрес (необязательно)')}</div>
-              <div className="col-md-6">{input('starts_at', 'Когда начинается', { type: 'datetime-local', required: true })}</div>
-              <div className="col-md-6">{input('volunteers_needed', 'Сколько нужно волонтёров', { type: 'number', min: 1 })}</div>
-            </div>
-            <button className="btn btn-primary" disabled={sending}>{sending ? 'Публикуем…' : 'Опубликовать'}</button>
-          </form>
-        </div></div>
-      </div>
+          )}
+          <PhotoPicker onFiles={addPhotos} left={MAX_PHOTOS - photos.length} disabled={Boolean(sending)} />
+        </div>
+
+        <div className="d-flex gap-2">
+          <button className="btn btn-primary btn-lg" disabled={Boolean(sending)}>
+            {sending ? <><span className="spinner-border spinner-border-sm me-2" />{sending}</> : <><i className="bi bi-send" />Опубликовать</>}
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

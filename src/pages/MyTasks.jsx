@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorText } from '../api/client'
-import { Empty, ErrorAlert, Loading } from '../components/Feedback'
+import { Empty, ErrorAlert, Loading, PageHead } from '../components/Feedback'
 import Pagination from '../components/Pagination'
-import TaskCard from '../components/TaskCard'
+import { TaskGrid } from '../components/TaskCard'
 
 export default function MyTasks() {
   const [page, setPage] = useState(1)
@@ -18,14 +18,15 @@ export default function MyTasks() {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="h3 mb-0">Мои задачи</h1>
-        <Link className="btn btn-primary" to="/tasks/new">Создать задачу</Link>
-      </div>
+      <PageHead title="Мои задачи" subtitle="Задачи вашей организации, отклики и часы волонтёров">
+        <Link className="btn btn-primary" to="/tasks/new"><i className="bi bi-plus-lg" />Создать задачу</Link>
+      </PageHead>
       <ErrorAlert>{error}</ErrorAlert>
-      {!data && !error && <Loading />}
-      {data && data.results.length === 0 && <Empty>Вы ещё не создали ни одной задачи.</Empty>}
-      {data?.results.map((task) => <TaskCard key={task.id} task={task} showStatus />)}
+      {!data && !error && <Loading cards={3} />}
+      {data && data.results.length === 0 && (
+        <Empty icon="folder-plus">Вы ещё не создали ни одной задачи. <Link to="/tasks/new">Создать первую</Link></Empty>
+      )}
+      {data && <TaskGrid tasks={data.results} showStatus />}
       <Pagination page={page} data={data} onChange={setPage} />
     </>
   )

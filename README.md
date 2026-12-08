@@ -45,3 +45,10 @@
 
 Вход: `POST /api/auth/login/` → токены `access` и `refresh` хранятся в `localStorage`.
 Когда `access` истекает (1 час), клиент сам берёт новый по `refresh`; если и он истёк — выкидывает на вход.
+
+## Деплой на Vercel
+
+1. vercel.com → **Add New → Project** → импортировать этот репозиторий (Vite определится сам).
+2. В **Environment Variables** добавить `VITE_API_URL` = `https://<имя>.onrender.com/api` (адрес бэкенда на Render).
+3. Deploy. `vercel.json` отправляет все адреса на `index.html`, чтобы при обновлении страницы `/tasks/5` не было 404.
+4. Адрес фронтенда (например `https://helphub-frontend.vercel.app`) вписать на Render в `CORS_ALLOWED_ORIGINS`.

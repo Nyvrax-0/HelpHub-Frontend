@@ -1,5 +1,8 @@
+import { useI18n } from '../i18n/context'
+
 // Обёртка для входа и регистрации: слева — что даёт HelpHub, справа — форма
 export default function AuthLayout({ title, subtitle, children }) {
+  const { t } = useI18n()
   return (
     <div className="hh-card auth-wrap">
       <div className="row g-0">
@@ -9,15 +12,15 @@ export default function AuthLayout({ title, subtitle, children }) {
               <span className="brand-mark"><i className="bi bi-heart-fill" /></span>HelpHub
             </div>
             <div>
-              <h2 className="mb-4">Добрые дела начинаются с одного отклика</h2>
+              <h2 className="mb-4">{t('Добрые дела начинаются с одного отклика')}</h2>
               <ul>
-                <li><i className="bi bi-check-circle-fill" />Задачи НКО в вашем городе</li>
-                <li><i className="bi bi-check-circle-fill" />Фото и карта места работы</li>
-                <li><i className="bi bi-check-circle-fill" />Напоминание на почту за сутки</li>
-                <li><i className="bi bi-check-circle-fill" />Учёт отработанных часов</li>
+                <li><i className="bi bi-check-circle-fill" />{t('Задачи НКО в вашем городе')}</li>
+                <li><i className="bi bi-check-circle-fill" />{t('Фото и карта места работы')}</li>
+                <li><i className="bi bi-check-circle-fill" />{t('Напоминание на почту за сутки')}</li>
+                <li><i className="bi bi-check-circle-fill" />{t('Учёт отработанных часов')}</li>
               </ul>
             </div>
-            <small className="text-white-50">Бесплатно для НКО и волонтёров</small>
+            <small className="text-white-50">{t('Бесплатно для НКО и волонтёров')}</small>
           </div>
         </div>
         <div className="col-md-7">

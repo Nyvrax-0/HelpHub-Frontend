@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { errorText } from '../api/client'
 import { deletePhoto, MAX_PHOTOS, uploadPhoto } from '../api/photos'
+import { useI18n } from '../i18n/context'
 import { ErrorAlert } from './Feedback'
 import PhotoPicker from './PhotoPicker'
 
 // Для НКО-автора: загрузить и удалить фото объекта у готовой задачи
 export default function PhotoManager({ task, onChange }) {
+  const { t } = useI18n()
   const [uploading, setUploading] = useState([]) // локальные превью, пока файл грузится
   const [error, setError] = useState('')
 
@@ -28,7 +30,7 @@ export default function PhotoManager({ task, onChange }) {
   }
 
   const remove = async (photo) => {
-    if (!window.confirm('Удалить это фото?')) return
+    if (!window.confirm(t('Удалить это фото?'))) return
     try {
       await deletePhoto(photo.id)
       onChange()
@@ -41,15 +43,15 @@ export default function PhotoManager({ task, onChange }) {
 
   return (
     <div className="hh-card hh-card-body">
-      <h2 className="section-title"><i className="bi bi-images" />Фото объекта</h2>
-      <p className="text-muted small">Покажите волонтёрам место работы: вход, территорию, что нужно делать.</p>
+      <h2 className="section-title"><i className="bi bi-images" />{t('Фото объекта')}</h2>
+      <p className="text-muted small">{t('Покажите волонтёрам место работы: вход, территорию, что нужно делать.')}</p>
       <ErrorAlert>{error}</ErrorAlert>
       {(task.photos.length > 0 || uploading.length > 0) && (
         <div className="photo-grid mb-3">
           {task.photos.map((p) => (
             <div className="photo-tile" key={p.id}>
               <img src={p.url} alt="" />
-              <button className="remove" type="button" title="Удалить" onClick={() => remove(p)}><i className="bi bi-trash3" /></button>
+              <button className="remove" type="button" title={t('Удалить')} onClick={() => remove(p)}><i className="bi bi-trash3" /></button>
             </div>
           ))}
           {uploading.map((p) => (

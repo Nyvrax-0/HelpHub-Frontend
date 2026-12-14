@@ -1,5 +1,8 @@
+import { useI18n } from '../i18n/context'
+
 // Мелкие общие компоненты: загрузка, ошибка, пустой список, заголовок страницы
 export function Loading({ cards = 0 }) {
+  const { t } = useI18n()
   if (cards) {
     return (
       <div className="row g-4">
@@ -12,7 +15,7 @@ export function Loading({ cards = 0 }) {
   return (
     <div className="text-center py-5 text-muted">
       <div className="spinner-border spinner-border-sm me-2" role="status" />
-      Загрузка…
+      {t('Загрузка…')}
     </div>
   )
 }

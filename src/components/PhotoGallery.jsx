@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useI18n } from '../i18n/context'
 
 // Галерея фото объекта: большое фото, миниатюры и просмотр на весь экран
 export default function PhotoGallery({ photos, title }) {
+  const { t } = useI18n()
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
   const count = photos.length
@@ -28,9 +30,9 @@ export default function PhotoGallery({ photos, title }) {
 
   return (
     <>
-      <div className="gallery-main" onClick={() => setOpen(true)} role="button" aria-label="Открыть фото">
+      <div className="gallery-main" onClick={() => setOpen(true)} role="button" aria-label={t('Открыть')}>
         <img src={current.url} alt={title} />
-        <span className="pill pill-light"><i className="bi bi-arrows-fullscreen" />{count > 1 ? `Фото ${index + 1} из ${count}` : 'Открыть'}</span>
+        <span className="pill pill-light"><i className="bi bi-arrows-fullscreen" />{count > 1 ? t('Фото {n} из {total}', { n: index + 1, total: count }) : t('Открыть')}</span>
       </div>
       {count > 1 && (
         <div className="thumbs">
@@ -45,13 +47,13 @@ export default function PhotoGallery({ photos, title }) {
       {open && (
         <div className="lightbox" onClick={() => setOpen(false)}>
           <img src={current.url} alt={title} onClick={(e) => e.stopPropagation()} />
-          <button className="lb-close" aria-label="Закрыть"><i className="bi bi-x-lg" /></button>
+          <button className="lb-close" aria-label={t('Закрыть')}><i className="bi bi-x-lg" /></button>
           {count > 1 && (
             <>
-              <button className="lb-prev" aria-label="Назад" onClick={(e) => { e.stopPropagation(); step(-1) }}>
+              <button className="lb-prev" aria-label={t('Назад')} onClick={(e) => { e.stopPropagation(); step(-1) }}>
                 <i className="bi bi-chevron-left" />
               </button>
-              <button className="lb-next" aria-label="Дальше" onClick={(e) => { e.stopPropagation(); step(1) }}>
+              <button className="lb-next" aria-label={t('Дальше')} onClick={(e) => { e.stopPropagation(); step(1) }}>
                 <i className="bi bi-chevron-right" />
               </button>
               <span className="lb-count">{index + 1} / {count}</span>

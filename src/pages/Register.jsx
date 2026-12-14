@@ -4,6 +4,7 @@ import { errorText, fieldErrors } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import AuthLayout from '../components/AuthLayout'
 import { ErrorAlert } from '../components/Feedback'
+import { useI18n } from '../i18n/context'
 
 const FIELDS = [
   { name: 'username', label: 'Имя пользователя (для входа)', icon: 'person', autoComplete: 'username', required: true },
@@ -21,6 +22,7 @@ const ROLES = [
 ]
 
 export default function Register() {
+  const { t } = useI18n()
   const { user, register } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({ username: '', email: '', password: '', role: 'volunteer', city: '', phone: '' })
@@ -50,7 +52,7 @@ export default function Register() {
   const set = (name) => (e) => setForm({ ...form, [name]: e.target.value })
 
   return (
-    <AuthLayout title="Создать аккаунт" subtitle="Это займёт минуту">
+    <AuthLayout title={t('Создать аккаунт')} subtitle={t('Это займёт минуту')}>
       <ErrorAlert>{error}</ErrorAlert>
       <form onSubmit={onSubmit} noValidate>
         <div className="role-switch mb-4">
@@ -58,15 +60,15 @@ export default function Register() {
             <button key={r.value} type="button" onClick={() => setForm({ ...form, role: r.value })}
               className={`role-option${form.role === r.value ? ' active' : ''}`}>
               <i className={`bi bi-${r.icon}`} />
-              <b>{r.title}</b>
-              <small>{r.text}</small>
+              <b>{t(r.title)}</b>
+              <small>{t(r.text)}</small>
             </button>
           ))}
         </div>
         <div className="row">
           {FIELDS.map((f) => (
             <div className={`mb-3 ${f.half ? 'col-sm-6' : 'col-12'}`} key={f.name}>
-              <label className="form-label" htmlFor={f.name}>{f.label}</label>
+              <label className="form-label" htmlFor={f.name}>{t(f.label)}</label>
               <div className="input-icon">
                 <i className={`bi bi-${f.icon}`} />
                 <input id={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} required={f.required}
@@ -74,13 +76,13 @@ export default function Register() {
                   value={form[f.name]} onChange={set(f.name)} />
               </div>
               {errors[f.name] ? <div className="invalid-feedback d-block">{errors[f.name]}</div>
-                : f.help && <div className="form-text">{f.help}</div>}
+                : f.help && <div className="form-text">{t(f.help)}</div>}
             </div>
           ))}
         </div>
-        <button className="btn btn-primary btn-lg w-100 mt-2" disabled={sending}>{sending ? 'Создаём…' : 'Создать аккаунт'}</button>
+        <button className="btn btn-primary btn-lg w-100 mt-2" disabled={sending}>{sending ? t('Создаём…') : t('Создать аккаунт')}</button>
       </form>
-      <p className="mt-4 mb-0 text-center text-muted">Уже есть аккаунт? <Link to="/login" className="fw-semibold">Войти</Link></p>
+      <p className="mt-4 mb-0 text-center text-muted">{t('Уже есть аккаунт?')} <Link to="/login" className="fw-semibold">{t('Войти')}</Link></p>
     </AuthLayout>
   )
 }

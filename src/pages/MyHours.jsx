@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/context'
 import { formatDate, formatHours } from '../utils/format'
 
 export default function MyHours() {
-  const { t } = useI18n()
+  const { t, pick } = useI18n()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
@@ -66,7 +66,7 @@ export default function MyHours() {
               <tbody>
                 {data.results.map((h) => (
                   <tr key={h.id}>
-                    <td><Link to={`/tasks/${h.task.id}`} className="fw-bold">{h.task.title}</Link></td>
+                    <td><Link to={`/tasks/${h.task.id}`} className="fw-bold">{pick(h.task, 'title')}</Link></td>
                     <td><Link to={`/users/${h.task.ngo.id}`} className="text-body">{h.task.ngo.username}</Link></td>
                     <td>{formatDate(h.task.starts_at)}</td>
                     <td>{h.attended ? <span className="badge bg-success">{t('да')}</span> : <span className="badge bg-secondary">{t('нет')}</span>}</td>

@@ -19,7 +19,7 @@ import { formatDateTime, formatHours, isPast } from '../utils/format'
 export default function TaskDetail() {
   const { id } = useParams()
   const { user, isVolunteer } = useAuth()
-  const { t } = useI18n()
+  const { t, pick } = useI18n()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -103,7 +103,7 @@ export default function TaskDetail() {
         <div className="col-lg-8 d-grid gap-4">
           <div>
             {task.photos.length > 0 ? (
-              <PhotoGallery photos={task.photos} title={task.title} />
+              <PhotoGallery photos={task.photos} title={pick(task, 'title')} />
             ) : (
               <div className="rounded-4 overflow-hidden"><Cover task={task} /></div>
             )}
@@ -115,8 +115,8 @@ export default function TaskDetail() {
               {started && <span className="badge bg-secondary">{t('Уже началась')}</span>}
               {full && !started && <span className="badge bg-success">{t('Команда собрана')}</span>}
             </div>
-            <h1 className="task-title mb-3">{task.title}</h1>
-            <p className="description mb-0">{task.description}</p>
+            <h1 className="task-title mb-3">{pick(task, 'title')}</h1>
+            <p className="description mb-0">{pick(task, 'description')}</p>
           </div>
 
           <TaskLocation

@@ -10,7 +10,7 @@ import { formatDate, formatHours, formatLongDate } from '../utils/format'
 // Сертификат волонтёра. «Скачать PDF» = печать страницы браузером в PDF (стили печати — в index.css, .print-*)
 export default function Certificate() {
   const { user } = useAuth()
-  const { t, locale } = useI18n()
+  const { t, locale, pick } = useI18n()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [issued] = useState(() => new Date())
@@ -66,7 +66,7 @@ export default function Certificate() {
               <thead><tr><th>{t('Задача')}</th><th>{t('Организация')}</th><th>{t('Дата')}</th><th>{t('Часов')}</th></tr></thead>
               <tbody>
                 {done.slice(0, 12).map((h) => (
-                  <tr key={h.id}><td>{h.task.title}</td><td>{h.task.ngo.username}</td><td>{formatDate(h.task.starts_at)}</td><td>{formatHours(h.hours)}</td></tr>
+                  <tr key={h.id}><td>{pick(h.task, 'title')}</td><td>{h.task.ngo.username}</td><td>{formatDate(h.task.starts_at)}</td><td>{formatHours(h.hours)}</td></tr>
                 ))}
               </tbody>
             </table>

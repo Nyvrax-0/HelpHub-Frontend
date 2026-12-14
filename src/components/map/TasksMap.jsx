@@ -16,7 +16,7 @@ function FitBounds({ points }) {
 
 // Все задачи с координатами на одной карте
 export default function TasksMap({ tasks }) {
-  const { t } = useI18n()
+  const { t, pick } = useI18n()
   const points = useMemo(() => tasks.map((task) => [Number(task.latitude), Number(task.longitude)]), [tasks])
   return (
     <div className="map-box tall">
@@ -28,7 +28,7 @@ export default function TasksMap({ tasks }) {
             <Popup>
               <div className="map-popup">
                 {task.photos?.[0] && <img src={task.photos[0].url} alt="" />}
-                <b>{task.title}</b>
+                <b>{pick(task, 'title')}</b>
                 <div className="text-muted small">{formatDateTime(task.starts_at)} · {task.ngo.username}</div>
                 <div className="small">{t('Набрано волонтёров')}: {task.confirmed_count} {t('из')} {task.volunteers_needed}</div>
                 <Link to={`/tasks/${task.id}`} className="btn btn-primary btn-sm mt-2 w-100 text-white">{t('Подробнее')}</Link>

@@ -54,7 +54,7 @@ export function ReviewForm({ responseId, existing, label, onSaved }) {
 }
 
 export function ReviewList({ reviews }) {
-  const { t } = useI18n()
+  const { t, pick } = useI18n()
   if (!reviews.length) return <p className="text-muted mb-0">{t('Пока нет отзывов')}</p>
   return (
     <div className="review-list">
@@ -68,7 +68,7 @@ export function ReviewList({ reviews }) {
               <span className="text-muted small">{formatDate(r.created_at)}</span>
             </div>
             {r.text && <p className="mb-1">{r.text}</p>}
-            <Link to={`/tasks/${r.task.id}`} className="small text-muted"><i className="bi bi-link-45deg" />{r.task.title}</Link>
+            <Link to={`/tasks/${r.task.id}`} className="small text-muted"><i className="bi bi-link-45deg" />{pick(r.task, 'title')}</Link>
           </div>
         </div>
       ))}

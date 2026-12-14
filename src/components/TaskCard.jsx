@@ -7,7 +7,7 @@ import Cover from './Cover'
 import VolunteerProgress from './VolunteerProgress'
 
 export default function TaskCard({ task, showStatus = false }) {
-  const { t } = useI18n()
+  const { t, pick } = useI18n()
   const photos = task.photos?.length || 0
   return (
     <Link to={`/tasks/${task.id}`} className="hh-card task-card">
@@ -25,8 +25,8 @@ export default function TaskCard({ task, showStatus = false }) {
           <span><i className="bi bi-calendar-event" />{formatDateTime(task.starts_at)}</span>
           <span className="d-inline-flex align-items-center gap-1"><Avatar user={{ ...task.ngo, role: 'ngo' }} size="avatar-xs" />{task.ngo.username}</span>
         </div>
-        <h3>{task.title}</h3>
-        <p className="desc">{task.description}</p>
+        <h3>{pick(task, 'title')}</h3>
+        <p className="desc">{pick(task, 'description')}</p>
         {task.pending_count > 0 && (
           <span className="pill pill-accent align-self-start">
             <i className="bi bi-bell-fill" />{t('Новых откликов: {n}', { n: task.pending_count })}

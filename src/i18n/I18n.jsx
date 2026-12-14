@@ -24,7 +24,9 @@ export function I18nProvider({ children }) {
 
   const t = useCallback((key, vars) => fill(DICTS[lang][key] || key, vars), [lang])
   const locale = lang === 'ky' ? 'ky-KG' : 'ru-RU'
-  const value = useMemo(() => ({ lang, setLang, t, locale }), [lang, setLang, t, locale])
+  // текст задачи на выбранном языке: pick(task, 'title') -> title_ky, если выбран «Кыр» и перевод заполнен
+  const pick = useCallback((obj, field) => (lang === 'ky' && obj?.[`${field}_ky`]) || obj?.[field] || '', [lang])
+  const value = useMemo(() => ({ lang, setLang, t, locale, pick }), [lang, setLang, t, locale, pick])
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
 

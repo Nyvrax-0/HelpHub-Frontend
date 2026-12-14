@@ -8,7 +8,7 @@ import { formatDateTime, isPast } from '../utils/format'
 import { useI18n } from '../i18n/context'
 
 export default function MyResponses() {
-  const { t } = useI18n()
+  const { t, pick } = useI18n()
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -53,7 +53,7 @@ export default function MyResponses() {
                 {data.results.map((r) => (
                   <tr key={r.id}>
                     <td>
-                      <Link to={`/tasks/${r.task.id}`} className="fw-bold">{r.task.title}</Link>
+                      <Link to={`/tasks/${r.task.id}`} className="fw-bold">{pick(r.task, 'title')}</Link>
                       <div className="small text-muted"><i className="bi bi-geo-alt me-1" />{r.task.city}</div>
                     </td>
                     <td><Link to={`/users/${r.task.ngo.id}`} className="text-body">{r.task.ngo.username}</Link></td>

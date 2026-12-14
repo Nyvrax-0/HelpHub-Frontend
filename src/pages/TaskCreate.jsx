@@ -14,7 +14,7 @@ export default function TaskCreate() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const [form, setForm] = useState({
-    title: '', description: '', title_ky: '', description_ky: '', city: user?.city || '', address: '', starts_at: '', volunteers_needed: 1,
+    title: '', description: '', title_ky: '', description_ky: '', title_en: '', description_en: '', city: user?.city || '', address: '', starts_at: '', volunteers_needed: 1,
   })
   const [location, setLocation] = useState(null) // {latitude, longitude}
   const [photos, setPhotos] = useState([]) // [{file, url}] — загрузим после создания задачи
@@ -88,15 +88,18 @@ export default function TaskCreate() {
         </div>
 
         <div className="hh-card hh-card-body">
-          <h2 className="section-title"><i className="bi bi-translate" />{t('На кыргызском')} <span className="text-muted fw-normal small">— {t('необязательно')}</span></h2>
-          <p className="text-muted small">{t('Если заполнить, при выборе языка «Кыр» волонтёры увидят задачу на кыргызском.')}</p>
-          {input('title_ky', t('Название на кыргызском'), { placeholder: 'Мисалы: ысык тамак таратуу' })}
-          <div className="mb-0">
-            <label className="form-label" htmlFor="description_ky">{t('Описание на кыргызском')}</label>
-            <textarea id="description_ky" rows={4} className={`form-control${errors.description_ky ? ' is-invalid' : ''}`}
-              value={form.description_ky} onChange={set('description_ky')} />
-            {errors.description_ky && <div className="invalid-feedback">{errors.description_ky}</div>}
-          </div>
+          <h2 className="section-title"><i className="bi bi-translate" />{t('Переводы')} <span className="text-muted fw-normal small">— {t('необязательно')}</span></h2>
+          <p className="text-muted small">{t('Волонтёры, выбравшие «Кыр» или «Eng», увидят задачу на своём языке. Пустые поля — покажем русский текст.')}</p>
+          {[['ky', t('Название на кыргызском'), t('Описание на кыргызском'), 'Мисалы: ысык тамак таратуу'],
+            ['en', t('Название на английском'), t('Описание на английском'), 'E.g. hot meal distribution']].map(([code, titleLabel, descLabel, ph]) => (
+            <div key={code} className="translation-block">
+              {input(`title_${code}`, titleLabel, { placeholder: ph })}
+              <label className="form-label" htmlFor={`description_${code}`}>{descLabel}</label>
+              <textarea id={`description_${code}`} rows={3} className={`form-control${errors[`description_${code}`] ? ' is-invalid' : ''}`}
+                value={form[`description_${code}`]} onChange={set(`description_${code}`)} />
+              {errors[`description_${code}`] && <div className="invalid-feedback">{errors[`description_${code}`]}</div>}
+            </div>
+          ))}
         </div>
 
         <div className="hh-card hh-card-body">

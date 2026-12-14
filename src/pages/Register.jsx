@@ -4,6 +4,7 @@ import { errorText, fieldErrors } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import AuthLayout from '../components/AuthLayout'
 import { ErrorAlert } from '../components/Feedback'
+import PasswordInput from '../components/PasswordInput'
 import { useI18n } from '../i18n/context'
 
 const FIELDS = [
@@ -69,12 +70,18 @@ export default function Register() {
           {FIELDS.map((f) => (
             <div className={`mb-3 ${f.half ? 'col-sm-6' : 'col-12'}`} key={f.name}>
               <label className="form-label" htmlFor={f.name}>{t(f.label)}</label>
-              <div className="input-icon">
-                <i className={`bi bi-${f.icon}`} />
-                <input id={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} required={f.required}
+              {f.type === 'password' ? (
+                <PasswordInput id={f.name} autoComplete={f.autoComplete} required={f.required}
                   className={`form-control${errors[f.name] ? ' is-invalid' : ''}`}
                   value={form[f.name]} onChange={set(f.name)} />
-              </div>
+              ) : (
+                <div className="input-icon">
+                  <i className={`bi bi-${f.icon}`} />
+                  <input id={f.name} type={f.type || 'text'} autoComplete={f.autoComplete} required={f.required}
+                    className={`form-control${errors[f.name] ? ' is-invalid' : ''}`}
+                    value={form[f.name]} onChange={set(f.name)} />
+                </div>
+              )}
               {errors[f.name] ? <div className="invalid-feedback d-block">{errors[f.name]}</div>
                 : f.help && <div className="form-text">{t(f.help)}</div>}
             </div>

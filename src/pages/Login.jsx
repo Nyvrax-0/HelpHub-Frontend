@@ -4,6 +4,7 @@ import { errorText } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import AuthLayout from '../components/AuthLayout'
 import { ErrorAlert } from '../components/Feedback'
+import PasswordInput from '../components/PasswordInput'
 import { useI18n } from '../i18n/context'
 
 export default function Login() {
@@ -44,11 +45,8 @@ export default function Login() {
         </div>
         <div className="mb-4">
           <label className="form-label" htmlFor="password">{t('Пароль')}</label>
-          <div className="input-icon">
-            <i className="bi bi-lock" />
-            <input id="password" type="password" className="form-control" autoComplete="current-password" required
-              value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          </div>
+          <PasswordInput id="password" autoComplete="current-password" required
+            value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </div>
         <button className="btn btn-primary btn-lg w-100" disabled={sending}>{sending ? t('Входим…') : t('Войти')}</button>
       </form>

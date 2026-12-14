@@ -183,6 +183,37 @@ a {
   padding-left: 2.6rem;
 }
 
+.password-input > .form-control {
+  padding-right: 2.8rem;
+}
+.password-toggle {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 10px;
+  color: var(--hh-muted);
+  display: grid;
+  place-items: center;
+}
+.password-toggle:hover {
+  color: var(--hh-primary);
+  background: var(--hh-primary-soft);
+}
+.password-input > .form-control.is-invalid {
+  background-position: right 2.9rem center;
+}
+
+.translation-block + .translation-block {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--hh-line);
+}
+
 /* ---------- алерты и бейджи ---------- */
 .alert {
   border-radius: 14px;

@@ -19,8 +19,8 @@ export default function Navbar() {
     <header className="hh-nav">
       <div className="container d-flex flex-wrap align-items-center gap-2 py-2">
         <Link className="brand me-3" to="/">
-          <span className="brand-mark"><i className="bi bi-heart-fill" /></span>
-          HelpHub
+          <img className="brand-logo" src="/logo-mark.png" alt="" />
+          <span className="brand-name">HelpHub</span>
         </Link>
         <nav className="nav main-nav flex-nowrap overflow-auto gap-1 order-3 order-md-2">
           <NavLink className={link} to="/tasks" end><i className="bi bi-grid me-1" />{t('Задачи')}</NavLink>

@@ -25,7 +25,7 @@ export default function Home() {
   return (
     <>
       <section className="hero mb-5">
-        <i className="bi bi-heart-fill hero-art" />
+        <img className="hero-art" src="/logo-mark.png" alt="" />
         <span className="pill pill-light mb-3"><i className="bi bi-stars text-warning" />{t('Волонтёрство рядом с домом')}</span>
         <h1 className="mb-3">{t('Помогать — проще, чем кажется')}</h1>
         <p className="lead mb-4">

@@ -46,7 +46,7 @@ export default function Certificate() {
       <div className="certificate">
         <div className="cert-inner">
           <div className="cert-top">
-            <div className="brand"><span className="brand-mark"><i className="bi bi-heart-fill" /></span>HelpHub</div>
+            <div className="brand"><img className="brand-logo" src="/logo-mark.png" alt="" /><span className="brand-name">HelpHub</span></div>
             <span className="cert-number">№ {number}</span>
           </div>
           <div className="cert-kicker">{t('Сертификат волонтёра')}</div>

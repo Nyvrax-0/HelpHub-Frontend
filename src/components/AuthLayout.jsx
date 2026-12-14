@@ -8,9 +8,7 @@ export default function AuthLayout({ title, subtitle, children }) {
       <div className="row g-0">
         <div className="col-md-5 d-none d-md-block">
           <div className="auth-side">
-            <div className="brand text-white">
-              <span className="brand-mark"><i className="bi bi-heart-fill" /></span>HelpHub
-            </div>
+            <div className="auth-logo"><img src="/logo.png" alt="HelpHub" /></div>
             <div>
               <h2 className="mb-4">{t('Добрые дела начинаются с одного отклика')}</h2>
               <ul>
@@ -25,6 +23,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         </div>
         <div className="col-md-7">
           <div className="p-4 p-md-5">
+            <img className="brand-logo d-md-none mb-3" src="/logo-mark.png" alt="HelpHub" />
             <h1 className="h2 mb-1">{title}</h1>
             {subtitle && <p className="text-muted mb-4">{subtitle}</p>}
             {children}

@@ -88,8 +88,8 @@ export default function TaskCreate() {
         </div>
 
         <div className="hh-card hh-card-body">
-          <h2 className="section-title"><i className="bi bi-translate" />{t('Переводы')} <span className="text-muted fw-normal small">— {t('необязательно')}</span></h2>
-          <p className="text-muted small">{t('Волонтёры, выбравшие «Кыр» или «Eng», увидят задачу на своём языке. Пустые поля — покажем русский текст.')}</p>
+          <h2 className="section-title"><i className="bi bi-translate" />{t('Переводы')} <span className="badge-auto"><i className="bi bi-magic" />{t('автоматически')}</span></h2>
+          <p className="text-muted small">{t('Кыргызский и английский переводы сделаем автоматически. Хотите свой перевод — впишите его, автоперевод его не заменит.')}</p>
           {[['ky', t('Название на кыргызском'), t('Описание на кыргызском'), 'Мисалы: ысык тамак таратуу'],
             ['en', t('Название на английском'), t('Описание на английском'), 'E.g. hot meal distribution']].map(([code, titleLabel, descLabel, ph]) => (
             <div key={code} className="translation-block">

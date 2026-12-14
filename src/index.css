@@ -208,6 +208,18 @@ a {
   background-position: right 2.9rem center;
 }
 
+.badge-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.4rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hh-primary);
+  background: var(--hh-primary-soft);
+}
 .translation-block + .translation-block {
   margin-top: 1.25rem;
   padding-top: 1.25rem;

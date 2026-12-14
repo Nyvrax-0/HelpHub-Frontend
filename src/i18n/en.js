@@ -294,7 +294,8 @@ export default {
   'Название на кыргызском': 'Title in Kyrgyz',
   'Описание на кыргызском': 'Description in Kyrgyz',
   'Переводы': 'Translations',
-  'Волонтёры, выбравшие «Кыр» или «Eng», увидят задачу на своём языке. Пустые поля — покажем русский текст.': 'Volunteers who choose “Кыр” or “Eng” will see the task in their language. Empty fields fall back to Russian.',
+  'Кыргызский и английский переводы сделаем автоматически. Хотите свой перевод — впишите его, автоперевод его не заменит.': 'Kyrgyz and English translations are made automatically. Type your own if you prefer — the auto-translation will not replace it.',
   'Название на английском': 'Title in English',
   'Описание на английском': 'Description in English',
+  'автоматически': 'automatic',
 }
